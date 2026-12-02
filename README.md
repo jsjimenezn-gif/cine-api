@@ -1,5 +1,7 @@
 # API de reserva de entradas de cine
 
+[![CI](https://github.com/jsjimenezn-gif/cine-api/actions/workflows/ci.yml/badge.svg)](https://github.com/jsjimenezn-gif/cine-api/actions/workflows/ci.yml)
+
 Backend REST con registro/login (JWT), roles `user` / `admin`, gestión de películas, géneros, salas y funciones,
 reserva de asientos **sin overbooking** e informes de ocupación e ingresos.
 
