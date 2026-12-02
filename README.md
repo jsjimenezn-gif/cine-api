@@ -4,7 +4,7 @@ Proyecto Backend desarrollado con Java y Spring Boot.
 
 ## URL del proyecto
 
-https://github.com/jsjimenezn-gif/cine-api
+https://roadmap.sh/projects/movie-reservation-system
  
 # API de reserva de entradas de cine
 
