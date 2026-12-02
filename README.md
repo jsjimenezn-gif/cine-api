@@ -1,3 +1,11 @@
+# Cine API
+
+Proyecto Backend desarrollado con Java y Spring Boot.
+
+## URL del proyecto
+
+https://github.com/jsjimenezn-gif/cine-api
+ 
 # API de reserva de entradas de cine
 
 [![CI](https://github.com/jsjimenezn-gif/cine-api/actions/workflows/ci.yml/badge.svg)](https://github.com/jsjimenezn-gif/cine-api/actions/workflows/ci.yml)
