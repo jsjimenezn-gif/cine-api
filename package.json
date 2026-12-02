@@ -1,0 +1,21 @@
+{
+  "name": "movie-reservation-api",
+  "version": "1.0.0",
+  "description": "Backend de reserva de entradas de cine: autenticación con roles, películas, funciones, reserva de asientos sin overbooking e informes.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed:demo": "node src/seed-demo.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

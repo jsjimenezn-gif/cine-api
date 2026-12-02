@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "API Cine - Reservas",
+    "description": "Ejecuta las peticiones en orden. El login guarda el token automáticamente en la variable {{token}} (usuario) o {{adminToken}} (administrador).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "email", "value": "ana@ejemplo.com" },
+    { "key": "password", "value": "secreto123" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "showtimeId", "value": "1" },
+    { "key": "reservaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Usuario",
+      "item": [
+        {
+          "name": "Registrarse",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.token) pm.collectionVariables.set('token', j.token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ana\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Iniciar sesión",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.token) pm.collectionVariables.set('token', j.token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Iniciar sesión con contraseña incorrecta (debe dar 401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"incorrecta\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Quién soy",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Cartelera",
+      "item": [
+        {
+          "name": "Películas y funciones de mañana",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+            "const d = new Date(Date.now() + 86400000).toISOString().slice(0, 10);",
+            "pm.collectionVariables.set('fecha', d);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/showtimes?date={{fecha}}",
+              "host": ["{{baseUrl}}"], "path": ["showtimes"],
+              "query": [{ "key": "date", "value": "{{fecha}}" }]
+            }
+          }
+        },
+        {
+          "name": "Listado de películas",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/movies", "host": ["{{baseUrl}}"], "path": ["movies"] }
+          }
+        },
+        {
+          "name": "Asientos de una función",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/showtimes/{{showtimeId}}/seats", "host": ["{{baseUrl}}"], "path": ["showtimes", "{{showtimeId}}", "seats"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Reservas",
+      "item": [
+        {
+          "name": "Reservar asientos",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.reservation) pm.collectionVariables.set('reservaId', j.reservation.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"showtimeId\": {{showtimeId}},\n  \"seatIds\": [5, 6]\n}" },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "Mis reservas",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "Cancelar la última reserva",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/reservations/{{reservaId}}", "host": ["{{baseUrl}}"], "path": ["reservations", "{{reservaId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Administrador",
+      "item": [
+        {
+          "name": "Iniciar sesión como admin",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.token) pm.collectionVariables.set('adminToken', j.token);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@cine.local\",\n  \"password\": \"Admin12345\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Resumen de ocupación e ingresos",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/reports/summary", "host": ["{{baseUrl}}"], "path": ["admin", "reports", "summary"] }
+          }
+        },
+        {
+          "name": "Todas las reservas",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/reservations", "host": ["{{baseUrl}}"], "path": ["admin", "reservations"] }
+          }
+        },
+        {
+          "name": "Crear película",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Mi película\",\n  \"description\": \"Una película de prueba\",\n  \"posterUrl\": \"https://picsum.photos/400/600\",\n  \"durationMinutes\": 110,\n  \"genreIds\": [1]\n}" },
+            "url": { "raw": "{{baseUrl}}/movies", "host": ["{{baseUrl}}"], "path": ["movies"] }
+          }
+        },
+        {
+          "name": "Usuario normal intenta ver informes (debe dar 403)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/reports/summary", "host": ["{{baseUrl}}"], "path": ["admin", "reports", "summary"] }
+          }
+        }
+      ]
+    }
+  ]
+}
